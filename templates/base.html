@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    {% block head %}
+    {% block meta %}
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <!-- Meta, title, CSS, favicons, etc. -->
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {% endblock meta %}
+
+    <title>Gentelella Alela! | {% block title %}{% endblock %}</title>
+
+    {% block stylesheets %}
+    <!-- Bootstrap -->
+    <link href="/static/vendors/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="/static/vendors/font-awesome/css/font-awesome.min.css" rel="stylesheet">
+    <!-- NProgress -->
+    <link href="/static/vendors/nprogress/nprogress.css" rel="stylesheet">
+    <!-- bootstrap-daterangepicker -->
+    <link href="/static/vendors/bootstrap-daterangepicker/daterangepicker.css" rel="stylesheet">
+    <!-- iCheck -->
+    <link href="/static/vendors/iCheck/skins/flat/green.css" rel="stylesheet">
+    <!-- bootstrap-progressbar -->
+    <link href="/static/vendors/bootstrap-progressbar/css/bootstrap-progressbar-3.3.4.min.css" rel="stylesheet">
+    <!-- JQVMap -->
+    <link href="/static/vendors/jqvmap/dist/jqvmap.min.css" rel="stylesheet"/>
+    {% endblock stylesheets %}
+    <!-- Custom Theme Style -->
+    <link href="/static/build/css/custom.css" rel="stylesheet">
+    // Добавьте в начало вашего base.html после загрузки скриптов
+    <script>
+    // Функции для тем
+    function setTheme(themeName) {
+        if (themeName) {
+            document.documentElement.setAttribute('data-theme', themeName);
+            localStorage.setItem('gentelella-theme', themeName);
+            showToast('✅ Тема изменена на: ' + (themeName || 'Default'));
+        } else {
+            document.documentElement.removeAttribute('data-theme');
+            localStorage.removeItem('gentelella-theme');
+            showToast('✅ Тема изменена на: Default (Emerald)');
+        }
+    }
+
+    function loadTheme() {
+        const savedTheme = localStorage.getItem('gentelella-theme');
+        if (savedTheme) {
+            document.documentElement.setAttribute('data-theme', savedTheme);
+        }
+    }
+
+    function showToast(message) {
+        const toast = document.createElement('div');
+        toast.className = 'alert alert-success';
+        toast.style.position = 'fixed';
+        toast.style.bottom = '20px';
+        toast.style.right = '20px';
+        toast.style.zIndex = '9999';
+        toast.style.backgroundColor = '#1ABB9C';
+        toast.style.color = 'white';
+        toast.style.padding = '10px 20px';
+        toast.style.borderRadius = '5px';
+        toast.innerHTML = message;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 2000);
+    }
+
+    // Управление dropdown меню (работает без Bootstrap JS)
+    document.addEventListener('DOMContentLoaded', function() {
+        // Все dropdown переключатели
+        var dropdowns = document.querySelectorAll('.dropdown-toggle');
+
+        dropdowns.forEach(function(toggle) {
+            toggle.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+
+                // Закрываем все другие открытые dropdowns
+                document.querySelectorAll('.dropdown.open').forEach(function(openDropdown) {
+                    if (openDropdown !== toggle.parentElement) {
+                        openDropdown.classList.remove('open');
+                    }
+                });
+
+                // Переключаем текущий
+                var parent = this.parentElement;
+                parent.classList.toggle('open');
+            });
+        });
+
+        // Закрываем dropdown при клике вне его
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('.dropdown')) {
+                document.querySelectorAll('.dropdown.open').forEach(function(openDropdown) {
+                    openDropdown.classList.remove('open');
+                });
+            }
+        });
+
+        // Закрываем dropdown при выборе пункта меню
+        document.querySelectorAll('.dropdown-menu a').forEach(function(item) {
+            item.addEventListener('click', function() {
+                this.closest('.dropdown').classList.remove('open');
+            });
+        });
+    });
+
+    // Загружаем сохраненную тему
+    loadTheme();
+
+    // Toggle sidebar
+    $(document).ready(function() {
+        $('#menu_toggle').click(function() {
+            $('body').toggleClass('nav-sm');
+        });
+    });
+</script>
+    {% endblock head %}
+</head>
+
+<body class="{% block body_class %}nav-md {% endblock body_class %}">
+{% block body %}
+<div class="container body">
+    <div class="main_container">
+
+        {% block sidebar %}
+        <div class="col-md-3 left_col {% block sidebar_class %} {% endblock sidebar_class %}">
+            {% include "app/sidebar.html" %}
+        </div>
+        {% endblock sidebar %}
+
+        {% block top_navigation %}
+        <div class="top_nav">
+            {% include "app/top_navigation.html" %}
+        </div>
+        {% endblock top_navigation %}
+
+        {% block content %}
+        <!-- {{ content }} -->
+        {% endblock content %}
+
+        {% block footer %}
+        <footer>
+            {% include "app/footer.html" %}
+        </footer>
+        {% endblock footer %}
+    </div>
+</div>
+
+{% block javascripts %}
+<!-- jQuery -->
+<script src="/static/vendors/jquery/dist/jquery.min.js"></script>
+<!-- Bootstrap -->
+<script src="/static/vendors/bootstrap/dist/js/bootstrap.min.js"></script>
+<!-- FastClick -->
+<script src="/static/vendors/fastclick/lib/fastclick.js"></script>
+<!-- NProgress -->
+<script src="/static/vendors/nprogress/nprogress.js"></script>
+<!-- bootstrap-progressbar -->
+<script src="/static/vendors/bootstrap-progressbar/bootstrap-progressbar.min.js"></script>
+<!-- iCheck -->
+<script src="/static/vendors/iCheck/icheck.min.js"></script>
+<!-- bootstrap-daterangepicker -->
+<script src="/static/vendors/moment/min/moment.min.js"></script>
+<script src="/static/vendors/bootstrap-daterangepicker/daterangepicker.js"></script>
+<!-- bootstrap-wysiwyg -->
+<script src="/static/vendors/bootstrap-wysiwyg/js/bootstrap-wysiwyg.min.js"></script>
+<script src="/static/vendors/jquery.hotkeys/jquery.hotkeys.js"></script>
+<script src="/static/vendors/google-code-prettify/src/prettify.js"></script>
+<!-- jQuery Tags Input -->
+<script src="/static/vendors/jquery.tagsinput/src/jquery.tagsinput.js"></script>
+<!-- Switchery -->
+<script src="/static/vendors/switchery/dist/switchery.min.js"></script>
+<!-- Select2 -->
+<script src="/static/vendors/select2/dist/js/select2.full.min.js"></script>
+<!-- Parsley -->
+<script src="/static/vendors/parsleyjs/dist/parsley.min.js"></script>
+<!-- Autosize -->
+<script src="/static/vendors/autosize/dist/autosize.min.js"></script>
+<!-- jQuery autocomplete -->
+<script src="/static/vendors/devbridge-autocomplete/dist/jquery.autocomplete.min.js"></script>
+<!-- starrr -->
+<script src="/static/vendors/starrr/dist/starrr.js"></script>
+{% endblock %}
+<!-- Custom Theme Scripts -->
+<script src="/static/build/js/custom.js"></script>
+{% endblock body %}
+</body>
+</html>

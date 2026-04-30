@@ -1,0 +1,225 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Дашборд | Gentelella{% endblock %}
+
+{% block content %}
+<div class="page-title">
+    <div class="title_left">
+        <h3>Dashboard</h3>
+    </div>
+    <div class="title_right">
+        <div class="col-md-5 col-sm-5 form-group pull-right top_search">
+            <div class="input-group">
+                <input type="text" class="form-control" placeholder="Поиск...">
+                <span class="input-group-btn">
+                    <button class="btn btn-default" type="button">Go!</button>
+                </span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="clearfix"></div>
+
+<!-- Статистика -->
+<div class="row">
+    <div class="col-md-3 col-sm-6 col-xs-12">
+        <div class="x_panel tile fixed_height_320">
+            <div class="x_title">
+                <h2>Пользователи</h2>
+                <div class="clearfix"></div>
+            </div>
+            <div class="x_content">
+                <div class="dashboard-widget-content">
+                    <div class="col-md-12 text-center">
+                        <h1 class="counter">{{ total_users }}</h1>
+                        <p>Всего пользователей</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 col-sm-6 col-xs-12">
+        <div class="x_panel tile fixed_height_320">
+            <div class="x_title">
+                <h2>Новых сегодня</h2>
+                <div class="clearfix"></div>
+            </div>
+            <div class="x_content">
+                <div class="dashboard-widget-content">
+                    <div class="col-md-12 text-center">
+                        <h1 class="counter text-success">{{ new_users_today }}</h1>
+                        <p>Зарегистрировано сегодня</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 col-sm-6 col-xs-12">
+        <div class="x_panel tile fixed_height_320">
+            <div class="x_title">
+                <h2>Активные</h2>
+                <div class="clearfix"></div>
+            </div>
+            <div class="x_content">
+                <div class="dashboard-widget-content">
+                    <div class="col-md-12 text-center">
+                        <h1 class="counter text-info">87</h1>
+                        <p>Активных пользователей</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 col-sm-6 col-xs-12">
+        <div class="x_panel tile fixed_height_320">
+            <div class="x_title">
+                <h2>Онлайн</h2>
+                <div class="clearfix"></div>
+            </div>
+            <div class="x_content">
+                <div class="dashboard-widget-content">
+                    <div class="col-md-12 text-center">
+                        <h1 class="counter text-warning">23</h1>
+                        <p>Сейчас на сайте</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Графики -->
+<div class="row">
+    <div class="col-md-8 col-sm-12 col-xs-12">
+        <div class="x_panel">
+            <div class="x_title">
+                <h2>Посещения за неделю</h2>
+                <div class="clearfix"></div>
+            </div>
+            <div class="x_content">
+                <canvas id="visitsChart" height="100"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 col-sm-12 col-xs-12">
+        <div class="x_panel">
+            <div class="x_title">
+                <h2>Активность по дням</h2>
+                <div class="clearfix"></div>
+            </div>
+            <div class="x_content">
+                <canvas id="weekChart" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Таблица последних пользователей -->
+<div class="row">
+    <div class="col-md-12 col-sm-12 col-xs-12">
+        <div class="x_panel">
+            <div class="x_title">
+                <h2>Последние зарегистрированные пользователи</h2>
+                <div class="clearfix"></div>
+            </div>
+            <div class="x_content">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Username</th>
+                            <th>Email</th>
+                            <th>Дата регистрации</th>
+                            <th>Статус</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in latest_users %}
+                        <tr>
+                            <td>{{ user.id }}</td>
+                            <td>{{ user.username }}</td>
+                            <td>{{ user.email|default:"-" }}</td>
+                            <td>{{ user.date_joined|date:"d.m.Y H:i" }}</td>
+                            <td>
+                                {% if user.is_active %}
+                                    <span class="badge bg-success">Активен</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Заблокирован</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center">Нет пользователей</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// График посещений
+const visitsCtx = document.getElementById('visitsChart').getContext('2d');
+new Chart(visitsCtx, {
+    type: 'line',
+    data: {
+        labels: {{ chart_days|safe }},
+        datasets: [{
+            label: 'Посещения',
+            data: {{ chart_visits|safe }},
+            borderColor: '#1ABB9C',
+            backgroundColor: 'rgba(26, 187, 156, 0.1)',
+            tension: 0.3,
+            fill: true
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: true,
+        plugins: {
+            legend: {
+                position: 'top'
+            }
+        }
+    }
+});
+
+// График активности по дням недели
+const weekCtx = document.getElementById('weekChart').getContext('2d');
+new Chart(weekCtx, {
+    type: 'bar',
+    data: {
+        labels: {{ weekdays|safe }},
+        datasets: [{
+            label: 'Активность',
+            data: {{ week_activity|safe }},
+            backgroundColor: 'rgba(26, 187, 156, 0.6)',
+            borderColor: '#1ABB9C',
+            borderWidth: 1
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: true,
+        scales: {
+            y: {
+                beginAtZero: true,
+                title: {
+                    display: true,
+                    text: 'Количество действий'
+                }
+            }
+        }
+    }
+});
+</script>
+{% endblock %}
